@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobWise — Offer Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0e;
+    --surface: #141416;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede8;
+    --muted: #7a7770;
+    --accent: #e8d5a3;
+    --accent-dim: rgba(232,213,163,0.12);
+    --danger: #e05a4e;
+    --radius: 10px;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(232,213,163,0.06) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
+  }
+
+  .container { width: 100%; max-width: 480px; }
+
+  header { margin-bottom: 2.5rem; }
+  .wordmark { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+  .wordmark span { color: var(--accent); }
+  .tagline { font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 0.04em; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,213,163,0.4), transparent);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .field { margin-bottom: 1.1rem; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .field select,
+  .field input[type="number"] {
+    width: 100%;
+    background: #0c0c0e;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13.5px;
+    padding: 11px 14px;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .field select:hover,
+  .field input:hover {
+    border-color: var(--border-hover);
+  }
+  .field select:focus,
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,213,163,0.1);
+  }
+
+  .field select:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .field input[type="number"]::-webkit-inner-spin-button,
+  .field input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .salary-wrap { position: relative; }
+  .salary-wrap .unit {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0c0c0e;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 13px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+  }
+
+  .loading { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 1rem; }
+  .loading.active { display: flex; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,100%{opacity:0.2;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+
+  footer { margin-top: 1.5rem; text-align: center; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="wordmark">Job<span>Wise</span></div>
+    <p class="tagline">// evaluate your offer against market reality</p>
+  </header>
+
+  <div class="card">
+    <p class="section-label">Offer Details</p>
+
+    <form action="/analyze" method="POST" id="form">
+
+      <div class="field">
+        <label for="role">Role</label>
+        <div class="select-wrap">
+          <select id="role" name="role" required>
+            <option value="">— select role —</option>
+            {% for role in roles %}
+            <option value="{{ role }}">{{ role }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="company">Company</label>
+        <div class="select-wrap">
+          <select id="company" name="company" required disabled>
+            <option value="">— select role first —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="city">City</label>
+        <div class="select-wrap">
+          <select id="city" name="city" required disabled>
+            <option value="">— select company first —</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field">
+        <label for="salary">Offered Package</label>
+        <div class="salary-wrap">
+          <input type="number" id="salary" name="salary" step="0.1" min="0.5" placeholder="e.g. 12.5" required>
+          <span class="unit">LPA</span>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Analyze Offer →</button>
+
+    </form>
+
+    <div class="loading" id="loading">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <footer>market data updated periodically &nbsp;·&nbsp; results are estimates</footer>
+</div>
+
+<script>
+const DATA = {"Data Scientist": {"Accenture": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Mumbai"], "TCS": ["Chennai", "Delhi", "Hyderabad", "Mumbai"], "Wipro": ["Chennai", "Noida", "Pune"], "Infosys": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Mumbai", "Pune"], "Cognizant": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Noida", "Pune"], "Deloitte": ["Bangalore", "Chennai", "Delhi", "Kolkata", "Mumbai", "Noida", "Pune"], "Startup": ["Bangalore", "Delhi", "Hyderabad", "Mumbai", "Noida"], "Capgemini": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Pune"]}, "Business Analyst": {"Accenture": ["Chennai", "Delhi", "Mumbai", "Pune"], "TCS": ["Bangalore", "Hyderabad", "Noida"], "Cognizant": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai"], "Startup": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Noida"], "Wipro": ["Chennai", "Delhi", "Hyderabad", "Mumbai", "Noida", "Pune"], "Capgemini": ["Bangalore", "Delhi", "Kolkata", "Mumbai"], "Infosys": ["Bangalore", "Mumbai", "Noida", "Pune"], "Deloitte": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida", "Pune"]}, "Cybersecurity Analyst": {"Startup": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai"], "Capgemini": ["Chennai", "Hyderabad", "Mumbai", "Pune"], "TCS": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida"], "Cognizant": ["Chennai", "Delhi", "Mumbai"], "Accenture": ["Delhi", "Hyderabad", "Kolkata", "Noida"], "Infosys": ["Bangalore", "Chennai", "Hyderabad", "Mumbai", "Noida"], "Deloitte": ["Chennai", "Hyderabad", "Kolkata", "Noida", "Pune"], "Wipro": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida", "Pune"]}, "Software Engineer": {"Infosys": ["Bangalore", "Chennai", "Delhi", "Mumbai", "Noida"], "Capgemini": ["Bangalore", "Delhi", "Hyderabad", "Mumbai", "Noida", "Pune"], "Accenture": ["Bangalore", "Chennai", "Delhi", "Hyderabad"], "Startup": ["Bangalore", "Chennai", "Delhi", "Kolkata", "Mumbai", "Noida"], "Deloitte": ["Bangalore", "Hyderabad", "Kolkata", "Pune"], "Wipro": ["Bangalore", "Chennai", "Delhi", "Mumbai", "Noida", "Pune"], "Cognizant": ["Bangalore", "Chennai", "Mumbai", "Noida", "Pune"], "TCS": ["Chennai"]}, "Cloud Engineer": {"Deloitte": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Mumbai", "Noida"], "Wipro": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Noida"], "Cognizant": ["Bangalore", "Chennai", "Delhi", "Kolkata", "Mumbai", "Noida", "Pune"], "TCS": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Mumbai", "Noida", "Pune"], "Capgemini": ["Bangalore", "Kolkata", "Pune"], "Startup": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida", "Pune"], "Infosys": ["Bangalore", "Chennai", "Delhi", "Kolkata", "Mumbai", "Pune"], "Accenture": ["Bangalore", "Delhi", "Hyderabad", "Mumbai", "Noida"]}, "AI/ML Engineer": {"Startup": ["Bangalore", "Chennai", "Delhi", "Kolkata"], "Capgemini": ["Bangalore", "Chennai", "Delhi", "Noida"], "Accenture": ["Bangalore", "Chennai", "Kolkata", "Noida"], "Infosys": ["Delhi", "Hyderabad", "Kolkata", "Mumbai", "Pune"], "Deloitte": ["Bangalore", "Chennai", "Hyderabad", "Kolkata", "Mumbai", "Noida", "Pune"], "Wipro": ["Chennai", "Hyderabad", "Noida"], "TCS": ["Kolkata", "Mumbai", "Noida", "Pune"], "Cognizant": ["Bangalore", "Delhi", "Kolkata", "Mumbai", "Noida"]}, "Data Analyst": {"Infosys": ["Chennai", "Mumbai", "Noida", "Pune"], "TCS": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Pune"], "Cognizant": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Noida", "Pune"], "Startup": ["Chennai", "Delhi", "Hyderabad", "Noida", "Pune"], "Wipro": ["Bangalore", "Hyderabad", "Mumbai"], "Capgemini": ["Bangalore", "Chennai", "Delhi", "Mumbai", "Noida"], "Accenture": ["Bangalore", "Chennai", "Delhi", "Kolkata", "Mumbai"], "Deloitte": ["Bangalore", "Delhi", "Kolkata", "Noida"]}, "Web Developer": {"Startup": ["Bangalore", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida"], "Deloitte": ["Bangalore", "Delhi", "Hyderabad", "Kolkata", "Noida", "Pune"], "Infosys": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida"], "Capgemini": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Noida"], "Accenture": ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"], "Cognizant": ["Bangalore", "Delhi", "Mumbai", "Noida"], "Wipro": ["Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Noida"], "TCS": ["Bangalore", "Chennai"]}};
+
+const roleSelect = document.getElementById('role');
+const companySelect = document.getElementById('company');
+const citySelect = document.getElementById('city');
+
+function populate(select, items, placeholder) {
+  select.innerHTML = `<option value="">${placeholder}</option>`;
+  items.forEach(val => {
+    const o = document.createElement('option');
+    o.value = val; o.text = val;
+    select.appendChild(o);
+  });
+  select.disabled = false;
+}
+
+function reset(select, placeholder) {
+  select.innerHTML = `<option value="">${placeholder}</option>`;
+  select.disabled = true;
+}
+
+roleSelect.addEventListener('change', () => {
+  const role = roleSelect.value;
+  reset(companySelect, '— select company —');
+  reset(citySelect, '— select company first —');
+  if (!role) return;
+  populate(companySelect, Object.keys(DATA[role]).sort(), '— select company —');
+});
+
+companySelect.addEventListener('change', () => {
+  const role = roleSelect.value;
+  const company = companySelect.value;
+  reset(citySelect, '— select city —');
+  if (!company) return;
+  populate(citySelect, DATA[role][company], '— select city —');
+});
+</script>
+</body>
+</html>

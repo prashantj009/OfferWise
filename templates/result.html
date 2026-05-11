@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobWise — Result</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0e;
+    --surface: #141416;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0ede8;
+    --muted: #7a7770;
+    --accent: #e8d5a3;
+    --accent-dim: rgba(232,213,163,0.1);
+    --green: #5db88a;
+    --green-dim: rgba(93,184,138,0.12);
+    --red: #e05a4e;
+    --red-dim: rgba(224,90,78,0.12);
+    --yellow: #e8c35a;
+    --yellow-dim: rgba(232,195,90,0.12);
+    --radius: 10px;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(232,213,163,0.05) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
+  }
+
+  .container { width: 100%; max-width: 520px; }
+
+  header { margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .wordmark { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .wordmark span { color: var(--accent); }
+
+  .back-link {
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--text); }
+
+  /* Verdict hero */
+  .verdict-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.4s ease both;
+  }
+  .verdict-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--verdict-glow, rgba(232,213,163,0.4)), transparent);
+  }
+
+  .verdict-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .verdict-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--verdict-color, var(--accent));
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+  }
+
+  /* Score bar */
+  .score-row { display: flex; align-items: center; gap: 12px; }
+  .score-track {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--verdict-color, var(--accent));
+    width: 0%;
+    transition: width 1s cubic-bezier(0.22,1,0.36,1) 0.3s;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--verdict-color, var(--accent));
+    white-space: nowrap;
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* Metrics grid */
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.4s ease 0.1s both;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+  }
+  .metric-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .metric-value.positive { color: var(--green); }
+  .metric-value.negative { color: var(--red); }
+
+  /* Comparison box */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.4s ease 0.15s both;
+  }
+  .info-card .metric-label { margin-bottom: 8px; }
+  .info-card p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* Raw data collapsible */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.4s ease 0.2s both;
+  }
+  summary {
+    padding: 0.9rem 1.25rem;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 16px; }
+  details[open] summary::after { content: '−'; }
+  .raw-pre {
+    padding: 0 1.25rem 1rem;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: pre-wrap;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .again-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: var(--radius);
+    padding: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s, color 0.2s;
+    animation: fadeUp 0.4s ease 0.25s both;
+  }
+  .again-btn:hover { border-color: var(--border-hover); color: var(--text); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="wordmark">Job<span>Wise</span></div>
+    <a href="/" class="back-link">← new analysis</a>
+  </header>
+
+  <div class="verdict-hero" id="hero">
+    <p class="verdict-label">// final verdict</p>
+    <div class="verdict-text" id="verdict-text">—</div>
+    <div class="score-row">
+      <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+      <div class="score-num" id="score-num">— / 100</div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Monthly savings</div>
+      <div class="metric-value" id="savings-val">—</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Monthly cost</div>
+      <div class="metric-value" id="cost-val">—</div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="metric-label">// salary comparison</div>
+    <p id="comparison-text">—</p>
+  </div>
+
+  <details>
+    <summary>Raw analysis output</summary>
+    <pre class="raw-pre">{{ data }}</pre>
+  </details>
+
+  <a href="/" class="again-btn">+ analyze another offer</a>
+</div>
+
+<script>
+// Parse the raw data string from Flask
+const raw = `{{ data }}`.trim();
+
+function extract(label, text) {
+  const re = new RegExp(label + '[:\\s]+(.+)', 'i');
+  const m = text.match(re);
+  return m ? m[1].trim() : null;
+}
+
+const verdict = extract('Final Verdict', raw);
+const savings = extract('Monthly Savings', raw);
+const comparison = extract('Salary Comparison', raw);
+const scoreMatch = raw.match(/Offer Score[:\s]+(\d+)/i);
+const score = scoreMatch ? parseInt(scoreMatch[1]) : null;
+
+// Verdict color mapping
+const verdictColors = {
+  'excellent': '#5db88a',
+  'good': '#7cbb6e',
+  'manageable': '#e8c35a',
+  'risky': '#e05a4e'
+};
+function verdictColor(v) {
+  if (!v) return 'var(--accent)';
+  const k = v.toLowerCase();
+  for (const [word, color] of Object.entries(verdictColors)) {
+    if (k.includes(word)) return color;
+  }
+  return 'var(--accent)';
+}
+
+const color = verdictColor(verdict);
+const hero = document.getElementById('hero');
+hero.style.setProperty('--verdict-color', color);
+hero.style.setProperty('--verdict-glow', color.startsWith('#') ? hexToRgba(color, 0.4) : color);
+
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+if (verdict) document.getElementById('verdict-text').textContent = verdict;
+
+if (score !== null) {
+  document.getElementById('score-num').textContent = `${score} / 100`;
+  document.getElementById('score-num').style.color = color;
+  setTimeout(() => {
+    document.getElementById('score-fill').style.width = `${score}%`;
+    document.getElementById('score-fill').style.background = color;
+  }, 100);
+}
+
+if (savings) {
+  const savingsNum = parseInt(savings.replace(/[^\d-]/g,''));
+  const el = document.getElementById('savings-val');
+  el.textContent = isNaN(savingsNum) ? savings : `₹${Math.abs(savingsNum).toLocaleString('en-IN')}`;
+  if (!isNaN(savingsNum)) el.className = 'metric-value ' + (savingsNum >= 0 ? 'positive' : 'negative');
+}
+
+// Try to extract cost from savings math or show placeholder
+document.getElementById('cost-val').textContent = 'see raw data';
+
+if (comparison) document.getElementById('comparison-text').textContent = comparison;
+</script>
+</body>
+</html>
